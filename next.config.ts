@@ -3,15 +3,15 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'res.cloudinary.com', // For production
+        hostname: 'res.cloudinary.com', 
       },
       {
         protocol: 'http',
-        hostname: '127.0.0.1', // For local Django development
+        hostname: '127.0.0.1', 
       },
       {
         protocol: 'http',
-        hostname: 'localhost', // Catch-all for local development
+        hostname: 'localhost',
       },
     ],
   },
