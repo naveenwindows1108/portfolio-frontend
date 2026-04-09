@@ -1,13 +1,11 @@
-// src/app/page.tsx
 "use client";
 
-import { Home as HomeIcon, User, LayoutList, FileText, Mail, ExternalLink, MapPin, Code, Server, Database, Wrench, GraduationCap } from 'lucide-react';
+import { Home as HomeIcon, User, LayoutList, FileText, Mail, ExternalLink, MapPin, Code, Server, Database, Wrench, GraduationCap, Menu, ArrowLeft } from 'lucide-react';
 import Image from 'next/image';
 import { motion, Variants } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import ContactForm from '@/components/ContactForm';
 
-// --- Custom SVGs for Socials ---
 const Github = ({ size = 24, className = "" }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
@@ -31,7 +29,6 @@ const Instagram = ({ size = 24, className = "" }) => (
   </svg>
 );
 
-// --- Animation Blueprints ---
 const fadeInUp: Variants = {
   hidden: { opacity: 0, y: 30 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
@@ -50,6 +47,7 @@ export default function Home() {
   const [projects, setProjects] = useState<any[]>([]);
   const [skills, setSkills] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api';
   const BASE_URL = API_URL.replace('/api', '');
@@ -74,7 +72,25 @@ export default function Home() {
       }
     }
     fetchData();
-  }, []);
+  }, [API_URL]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024 && isMobileMenuOpen) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+    
+    window.addEventListener('resize', handleResize);
+    
+    if (isMobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    return () => window.removeEventListener('resize', handleResize);
+  }, [isMobileMenuOpen]);
 
   if (loading) {
     return (
@@ -94,17 +110,41 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen grid lg:grid-cols-[280px_1fr] bg-neutral-950 text-neutral-50 selection:bg-teal-500 selection:text-white scroll-smooth">
+    <main className="min-h-screen lg:grid lg:grid-cols-[280px_1fr] bg-neutral-950 text-neutral-50 selection:bg-teal-500 selection:text-white scroll-smooth">
       
-      {/* ================= SIDEBAR ================= */}
-      <aside className="border-r border-neutral-900 bg-neutral-950 p-8 flex flex-col items-center lg:items-start gap-8 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
+      <div className="lg:hidden fixed top-0 left-0 w-full bg-neutral-950/80 backdrop-blur-md z-40 border-b border-neutral-900 p-4 flex items-center justify-between">
+        <button 
+          onClick={() => setIsMobileMenuOpen(true)} 
+          className="p-2 text-neutral-300 hover:text-teal-400 transition-colors rounded-lg"
+          aria-label="Open Menu"
+        >
+          <Menu size={28} />
+        </button>
+        <span className="font-bold text-lg tracking-wide">{profile.name}</span>
+        <div className="w-10"></div>
+      </div>
+
+      {isMobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-black/70 z-40 lg:hidden backdrop-blur-sm"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
+
+      <aside className={`fixed top-0 left-0 z-50 h-[100dvh] w-[280px] transform transition-transform duration-300 ease-in-out ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} lg:sticky lg:translate-x-0 lg:transition-none lg:w-full lg:z-10 bg-neutral-950 border-r border-neutral-900 p-8 flex flex-col items-center lg:items-start gap-8 overflow-y-auto`}>
         
-        {/* Animated Profile Image */}
+        <button 
+          onClick={() => setIsMobileMenuOpen(false)}
+          className="lg:hidden absolute top-6 right-6 p-2 text-neutral-500 hover:text-teal-400 bg-neutral-900 rounded-full transition-colors"
+        >
+          <ArrowLeft size={20} />
+        </button>
+
         <motion.div 
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5 }}
-          className="relative w-40 h-40 rounded-full border-4 border-neutral-800 shadow-[0_0_40px_rgba(45,212,191,0.1)] overflow-hidden shrink-0 mx-auto lg:mx-0"
+          className="relative w-40 h-40 rounded-full border-4 border-neutral-800 shadow-[0_0_40px_rgba(45,212,191,0.1)] overflow-hidden shrink-0 mx-auto lg:mx-0 mt-8 lg:mt-0"
         >
           {profile.profile_image && (
             <Image 
@@ -119,7 +159,6 @@ export default function Home() {
           )}
         </motion.div>
 
-        {/* Global Social Links (Under Profile) */}
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -141,45 +180,42 @@ export default function Home() {
           </a>
         </motion.div>
 
-        {/* Animated Navigation */}
         <motion.nav 
           variants={staggerContainer}
           initial="hidden"
           animate="visible"
           className="flex flex-col gap-6 w-full pt-4 border-t border-neutral-900"
         >
-          <motion.a variants={fadeInUp} href="#home" className="group flex items-center gap-4 text-neutral-400 hover:text-white transition-colors">
+          <motion.a variants={fadeInUp} href="#home" onClick={() => setIsMobileMenuOpen(false)} className="group flex items-center gap-4 text-neutral-400 hover:text-white transition-colors">
             <HomeIcon size={20} className="group-hover:text-teal-400 transition-colors" />
             <span className="font-medium tracking-wide">Home</span>
           </motion.a>
-          <motion.a variants={fadeInUp} href="#projects" className="group flex items-center gap-4 text-neutral-400 hover:text-white transition-colors">
+          <motion.a variants={fadeInUp} href="#projects" onClick={() => setIsMobileMenuOpen(false)} className="group flex items-center gap-4 text-neutral-400 hover:text-white transition-colors">
             <LayoutList size={20} className="group-hover:text-teal-400 transition-colors" />
             <span className="font-medium tracking-wide">Projects</span>
           </motion.a>
-          <motion.a variants={fadeInUp} href="#about" className="group flex items-center gap-4 text-neutral-400 hover:text-white transition-colors">
+          <motion.a variants={fadeInUp} href="#about" onClick={() => setIsMobileMenuOpen(false)} className="group flex items-center gap-4 text-neutral-400 hover:text-white transition-colors">
             <User size={20} className="group-hover:text-teal-400 transition-colors" />
             <span className="font-medium tracking-wide">About Me</span>
           </motion.a>
           
-          <motion.a variants={fadeInUp} href={profile.resume || '#'} target="_blank" rel="noopener noreferrer" className="group flex items-center gap-4 text-neutral-400 hover:text-white transition-colors">
+          <motion.a variants={fadeInUp} href={profile.resume || '#'} target="_blank" rel="noopener noreferrer" onClick={() => setIsMobileMenuOpen(false)} className="group flex items-center gap-4 text-neutral-400 hover:text-white transition-colors">
             <FileText size={20} className="group-hover:text-teal-400 transition-colors" />
             <span className="font-medium tracking-wide">Download Resume</span>
           </motion.a>
 
-          <motion.a variants={fadeInUp} href="#contact" className="group flex items-center gap-4 text-neutral-400 hover:text-white transition-colors">
+          <motion.a variants={fadeInUp} href="#contact" onClick={() => setIsMobileMenuOpen(false)} className="group flex items-center gap-4 text-neutral-400 hover:text-white transition-colors">
             <Mail size={20} className="group-hover:text-teal-400 transition-colors" />
             <span className="font-medium tracking-wide">Contact</span>
           </motion.a>
         </motion.nav>
       </aside>
 
-      {/* ================= MAIN CONTENT ================= */}
-      <div className="bg-neutral-950 px-8 py-16 lg:px-20 lg:py-24 space-y-32 max-w-5xl">
+      <div className="bg-neutral-950 px-8 pt-28 pb-16 lg:px-20 lg:py-24 space-y-32 max-w-5xl">
         
-        {/* --- 1. HERO SECTION --- */}
         <motion.section 
           id="home" 
-          className="space-y-4 scroll-mt-24"
+          className="space-y-4 scroll-mt-24 lg:scroll-mt-0"
           initial="hidden"
           animate="visible"
           variants={fadeInUp}
@@ -197,10 +233,9 @@ export default function Home() {
           )}
         </motion.section>
 
-        {/* --- 2. PROJECTS SECTION --- */}
         <motion.section 
           id="projects" 
-          className="space-y-10 scroll-mt-24"
+          className="space-y-10 scroll-mt-24 lg:scroll-mt-0"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
@@ -265,10 +300,9 @@ export default function Home() {
           </div>
         </motion.section>
 
-        {/* --- 3. ABOUT ME, EDUCATION & SKILLS SECTION --- */}
         <motion.section 
           id="about" 
-          className="space-y-10 scroll-mt-24"
+          className="space-y-10 scroll-mt-24 lg:scroll-mt-0"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
@@ -373,10 +407,9 @@ export default function Home() {
           </div>
         </motion.section>
 
-        {/* --- 4. CONTACT SECTION --- */}
         <motion.section 
           id="contact" 
-          className="space-y-8 scroll-mt-24 pb-20"
+          className="space-y-8 scroll-mt-24 lg:scroll-mt-0 pb-20"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
